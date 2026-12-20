@@ -108,6 +108,13 @@ class SecurityAccessTest {
 
     @Test
     @WithMockUser(username = "amira", roles = "USER")
+    void accessDeniedPageWorksForGetAndPost() throws Exception {
+        mockMvc.perform(get("/access-denied")).andExpect(status().isOk());
+        mockMvc.perform(post("/access-denied").with(csrf())).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "amira", roles = "USER")
     void standardUserCannotChangeStatus() throws Exception {
         mockMvc.perform(post("/transactions/1/status").param("newStatus", "SUCCESSFUL").with(csrf()))
                 .andExpect(status().isForbidden());

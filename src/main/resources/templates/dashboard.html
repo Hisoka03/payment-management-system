@@ -12,15 +12,15 @@
             <!-- filter -->
             <form method="get" th:action="@{/dashboard}" class="card card-body mb-4">
                 <div class="row g-2 align-items-end">
-                    <div class="col-sm-6 col-lg-3">
+                    <div class="col-sm-6 col-xxl-3">
                         <label class="form-label small">From</label>
                         <input type="date" name="fromDate" class="form-control" th:value="${filter.fromDate}">
                     </div>
-                    <div class="col-sm-6 col-lg-3">
+                    <div class="col-sm-6 col-xxl-3">
                         <label class="form-label small">To</label>
                         <input type="date" name="toDate" class="form-control" th:value="${filter.toDate}">
                     </div>
-                    <div class="col-sm-6 col-lg-2">
+                    <div class="col-sm-6 col-xxl-2">
                         <label class="form-label small">Status</label>
                         <select name="status" class="form-select">
                             <option value="">All</option>
@@ -28,7 +28,7 @@
                                     th:selected="${filter.status == s}"></option>
                         </select>
                     </div>
-                    <div class="col-sm-6 col-lg-4 d-flex gap-2">
+                    <div class="col-sm-6 col-xxl-4 d-flex gap-2">
                         <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-funnel"></i> Apply</button>
                         <a th:href="@{/dashboard}" class="btn btn-light border">Reset</a>
                         <a th:href="@{/reports/export(fromDate=${filter.fromDate}, toDate=${filter.toDate}, status=${filter.status})}"
@@ -39,7 +39,7 @@
 
             <!-- numbers -->
             <div class="row g-3 mb-4">
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-sm-6 col-xxl-3">
                     <div class="card card-body kpi">
                         <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
                         <div>
@@ -48,7 +48,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-sm-6 col-xxl-3">
                     <div class="card card-body kpi">
                         <div class="kpi-icon bg-info-subtle text-info-emphasis"><i class="bi bi-cash-stack"></i></div>
                         <div>
@@ -60,7 +60,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-sm-6 col-xxl-3">
                     <div class="card card-body kpi">
                         <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
                         <div>
@@ -72,7 +72,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-sm-6 col-xxl-3">
                     <div class="card card-body kpi">
                         <div class="kpi-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
                         <div>

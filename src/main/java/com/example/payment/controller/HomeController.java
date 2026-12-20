@@ -3,6 +3,7 @@ package com.example.payment.controller;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 public class HomeController {
@@ -21,7 +22,8 @@ public class HomeController {
         return "login";
     }
 
-    @GetMapping("/access-denied")
+    // all methods: Spring Security forwards here with the method of the refused request (GET or POST)
+    @RequestMapping("/access-denied")
     public String accessDenied() {
         return "error/403";
     }
