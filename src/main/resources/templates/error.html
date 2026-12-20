@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="container mt-5" style="max-width: 600px">
+    <div class="card card-body text-center">
+        <h3>Something went wrong</h3>
+        <p class="text-muted">
+            Error <span th:text="${status}">500</span>.
+            Please go back and try again.
+        </p>
+        <div><a th:href="@{/}" class="btn btn-primary">Back to home page</a></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+body {
+    background-color: #f4f6f9;
+}
+
+.card {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-weight: 600;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.badge {
+    font-weight: 500;
+}

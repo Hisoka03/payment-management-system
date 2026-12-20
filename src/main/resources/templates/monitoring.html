@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Monitoring')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h3>Status monitoring</h3>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-2" th:each="entry : ${counts}">
+            <div class="card card-body text-center">
+                <div><span class="badge" th:classappend="${entry.key.badgeClass}" th:text="${entry.key.label}"></span></div>
+                <div class="stat-number" th:text="${entry.value}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Pending transactions (oldest first)</div>
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Reference</th>
+                <th>Date</th>
+                <th>Payer</th>
+                <th>Beneficiary</th>
+                <th class="text-end">Amount</th>
+                <th>Waiting</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${pendingList}">
+                <td th:text="${t.reference}">TRX</td>
+                <td th:text="${#temporals.format(t.transactionDate, 'dd/MM/yyyy')}">date</td>
+                <td th:text="${t.payer}">payer</td>
+                <td th:text="${t.beneficiary}">beneficiary</td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')} + ' ' + ${t.currency}">0</td>
+                <td>
+                    <span th:text="${t.daysWaiting} + ' day(s)'" th:classappend="${t.daysWaiting > 7} ? 'text-danger fw-bold'">0</span>
+                </td>
+                <td><a th:href="@{/transactions/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            <tr th:if="${pendingList.isEmpty()}">
+                <td colspan="7" class="text-muted">No pending transaction.</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="card-footer small text-muted">Transactions waiting for more than 7 days are shown in red.</div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Failed transactions</div>
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Reference</th>
+                <th>Date</th>
+                <th>Payer</th>
+                <th>Beneficiary</th>
+                <th>Method</th>
+                <th class="text-end">Amount</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${failedList}">
+                <td th:text="${t.reference}">TRX</td>
+                <td th:text="${#temporals.format(t.transactionDate, 'dd/MM/yyyy')}">date</td>
+                <td th:text="${t.payer}">payer</td>
+                <td th:text="${t.beneficiary}">beneficiary</td>
+                <td th:text="${t.paymentMethod}">method</td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')} + ' ' + ${t.currency}">0</td>
+                <td><a th:href="@{/transactions/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            <tr th:if="${failedList.isEmpty()}">
+                <td colspan="7" class="text-muted">No failed transaction.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Last status changes</div>
+        <table class="table mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Date and time</th>
+                <th>Transaction</th>
+                <th>Change</th>
+                <th>By</th>
+                <th>Comment</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${latestChanges}">
+                <td th:text="${#temporals.format(h.changedAt, 'dd/MM/yyyy HH:mm')}">date</td>
+                <td><a th:href="@{/transactions/{id}(id=${h.transaction.id})}" th:text="${h.transaction.reference}">TRX</a></td>
+                <td>
+                    <span class="badge" th:classappend="${h.oldStatus.badgeClass}" th:text="${h.oldStatus.label}"></span>
+                    &rarr;
+                    <span class="badge" th:classappend="${h.newStatus.badgeClass}" th:text="${h.newStatus.label}"></span>
+                </td>
+                <td th:text="${h.changedBy.username}">user</td>
+                <td th:text="${h.comment != null} ? ${h.comment} : ''"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h3>Dashboard</h3>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form method="get" th:action="@{/dashboard}" class="card card-body mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">From</label>
+                <input type="date" name="fromDate" class="form-control" th:value="${filter.fromDate}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To</label>
+                <input type="date" name="toDate" class="form-control" th:value="${filter.toDate}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                            th:selected="${filter.status == s}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a th:href="@{/dashboard}" class="btn btn-secondary">Reset</a>
+                <a th:href="@{/reports/export(fromDate=${filter.fromDate}, toDate=${filter.toDate}, status=${filter.status})}"
+                   class="btn btn-outline-success">Export CSV</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card card-body">
+                <div class="text-muted">Number of transactions</div>
+                <div class="stat-number" th:text="${stats.totalCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-body">
+                <div class="text-muted">Total amount</div>
+                <div class="stat-number">
+                    <span th:text="${#numbers.formatDecimal(stats.totalAmount, 1, 'COMMA', 2, 'POINT')}">0</span>
+                    <small th:text="${currency}">TND</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-body">
+                <div class="text-muted">Successful amount</div>
+                <div class="stat-number text-success">
+                    <span th:text="${#numbers.formatDecimal(stats.successfulAmount, 1, 'COMMA', 2, 'POINT')}">0</span>
+                    <small th:text="${currency}">TND</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-body">
+                <div class="text-muted">Pending / Failed</div>
+                <div class="stat-number">
+                    <span class="text-warning" th:text="${stats.pendingCount}">0</span> /
+                    <span class="text-danger" th:text="${stats.failedCount}">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">Transactions by status</div>
+                <table class="table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th class="text-end">Number</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Share</th>
+                        <th style="width: 25%"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${stats.statusLines}">
+                        <td><span class="badge" th:classappend="${line.status.badgeClass}" th:text="${line.status.label}"></span></td>
+                        <td class="text-end" th:text="${line.count}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(line.amount, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(line.percent, 1, 'NONE', 1, 'POINT')} + ' %'">0 %</td>
+                        <td class="align-middle">
+                            <div class="progress" style="height: 10px">
+                                <div class="progress-bar" th:classappend="${line.status.badgeClass}"
+                                     th:style="'width: ' + ${#numbers.formatDecimal(line.percent, 1, 'NONE', 1, 'POINT')} + '%'"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">Transactions by month</div>
+                <table class="table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th class="text-end">Number</th>
+                        <th class="text-end">Total amount</th>
+                        <th class="text-end">Successful amount</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${stats.monthLines}">
+                        <td th:text="${m.month}">Month</td>
+                        <td class="text-end" th:text="${m.count}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(m.amount, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(m.successfulAmount, 1, 'COMMA', 2, 'POINT')}">0</td>
+                    </tr>
+                    <tr th:if="${stats.monthLines.isEmpty()}">
+                        <td colspan="4" class="text-muted">No transaction for this filter.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Payment Management System'">Payment Management System</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Payment Management</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
+                    <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('PAYMENT_MANAGER')">
+                    <a class="nav-link" th:href="@{/transactions}">Transactions</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('USER')">
+                    <a class="nav-link" th:href="@{/transactions}">My transactions</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('PAYMENT_MANAGER', 'USER')">
+                    <a class="nav-link" th:href="@{/transactions/new}">New transaction</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
+                    <a class="nav-link" th:href="@{/monitoring}">Monitoring</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/users}">Users</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/settings}">Settings</a>
+                </li>
+            </ul>
+            <span class="navbar-text text-white me-3">
+                <span sec:authentication="name">user</span>
+                (<span th:text="${roleLabel}">role</span>)
+            </span>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-light">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="messages">
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}">Success</div>
+    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+</div>
+
+<div th:fragment="footer">
+    <footer class="text-center text-muted small py-4">
+        Payment Management System - Java / Spring Boot project
+    </footer>
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</div>
+
+</body>
+</html>
