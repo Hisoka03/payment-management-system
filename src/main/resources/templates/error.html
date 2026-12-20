@@ -2,14 +2,12 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Error')}"></head>
 <body>
-<div class="container mt-5" style="max-width: 600px">
-    <div class="card card-body text-center">
-        <h3>Something went wrong</h3>
-        <p class="text-muted">
-            Error <span th:text="${status}">500</span>.
-            Please go back and try again.
-        </p>
-        <div><a th:href="@{/}" class="btn btn-primary">Back to home page</a></div>
+<div class="login-page">
+    <div class="card card-body text-center p-5" style="max-width: 480px">
+        <div class="fs-1 text-warning"><i class="bi bi-exclamation-triangle"></i></div>
+        <h1 class="h4 mt-2">Something went wrong</h1>
+        <p class="text-muted">Error <span th:text="${status}">500</span>. Please go back and try again.</p>
+        <div><a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house"></i> Back to home page</a></div>
     </div>
 </div>
 </body>

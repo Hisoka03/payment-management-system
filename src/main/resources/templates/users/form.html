@@ -2,62 +2,69 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('User')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar(${editMode} ? 'Edit user' : 'New user')}"></header>
+        <main class="content">
+            <div style="max-width: 680px">
+                <div th:replace="~{fragments/layout :: messages}"></div>
 
-<div class="container mt-4" style="max-width: 640px">
-    <h3 th:text="${editMode} ? 'Edit user' : 'New user'">New user</h3>
-    <div th:replace="~{fragments/layout :: messages}"></div>
+                <form th:action="${editMode} ? @{/users/{id}/edit(id=${form.id})} : @{/users/new}"
+                      th:object="${form}" method="post" class="card">
+                    <div class="card-header">Account information</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" id="username" th:field="*{username}" class="form-control" th:readonly="${editMode}"
+                                       th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="fullName" class="form-label">Full name</label>
+                                <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+                        </div>
 
-    <form th:action="${editMode} ? @{/users/{id}/edit(id=${form.id})} : @{/users/new}"
-          th:object="${form}" method="post" class="card card-body">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="text" id="email" th:field="*{email}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
 
-        <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
-            <input type="text" id="username" th:field="*{username}" class="form-control" th:readonly="${editMode}"
-                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" id="password" th:field="*{password}" class="form-control">
+                                <div class="form-text" th:if="${editMode}">Leave empty to keep the current password.</div>
+                                <div class="form-text" th:unless="${editMode}">At least 6 characters.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Role</label>
+                                <select id="role" th:field="*{role}" class="form-select">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option>
+                                </select>
+                            </div>
+                        </div>
 
-        <div class="mb-3">
-            <label for="fullName" class="form-label">Full name</label>
-            <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
-                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="text" id="email" th:field="*{email}" class="form-control"
-                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" th:field="*{password}" class="form-control">
-            <div class="form-text" th:if="${editMode}">Leave empty to keep the current password.</div>
-            <div class="form-text" th:unless="${editMode}">At least 6 characters.</div>
-        </div>
-
-        <div class="mb-3">
-            <label for="role" class="form-label">Role</label>
-            <select id="role" th:field="*{role}" class="form-select">
-                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option>
-            </select>
-        </div>
-
-        <div class="form-check mb-3">
-            <input type="checkbox" id="active" th:field="*{active}" class="form-check-input">
-            <label for="active" class="form-check-label">Account active</label>
-        </div>
-
-        <div>
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a th:href="@{/users}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
+                        <div class="form-check form-switch">
+                            <input type="checkbox" id="active" th:field="*{active}" class="form-check-input">
+                            <label for="active" class="form-check-label">Account active</label>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+                        <a th:href="@{/users}" class="btn btn-light border">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
 </div>
-
-<div th:replace="~{fragments/layout :: footer}"></div>
 </body>
 </html>

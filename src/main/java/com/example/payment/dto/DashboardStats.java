@@ -20,6 +20,7 @@ public class DashboardStats {
     private long cancelledCount;
     private List<StatusLine> statusLines = new ArrayList<>();
     private List<MonthLine> monthLines = new ArrayList<>();
+    private String donutGradient = "#e5e7eb";
 
     public long getTotalCount() {
         return totalCount;
@@ -93,6 +94,19 @@ public class DashboardStats {
         this.monthLines = monthLines;
     }
 
+    public String getDonutGradient() {
+        return donutGradient;
+    }
+
+    public void setDonutGradient(String donutGradient) {
+        this.donutGradient = donutGradient;
+    }
+
+    // percentage of successful transactions
+    public double getSuccessRate() {
+        return totalCount == 0 ? 0 : successfulCount * 100.0 / totalCount;
+    }
+
     /** One line of the "by status" table. */
     public static class StatusLine {
         private final TransactionStatus status;
@@ -127,12 +141,15 @@ public class DashboardStats {
     /** One line of the "by month" table. */
     public static class MonthLine {
         private final String month;
+        private final String shortMonth;
         private long count;
         private BigDecimal amount = BigDecimal.ZERO;
         private BigDecimal successfulAmount = BigDecimal.ZERO;
+        private double heightPercent;
 
-        public MonthLine(String month) {
+        public MonthLine(String month, String shortMonth) {
             this.month = month;
+            this.shortMonth = shortMonth;
         }
 
         public void add(BigDecimal value, boolean successful) {
@@ -157,6 +174,19 @@ public class DashboardStats {
 
         public BigDecimal getSuccessfulAmount() {
             return successfulAmount;
+        }
+
+        public String getShortMonth() {
+            return shortMonth;
+        }
+
+        // height of the bar in the chart (the biggest month = 100)
+        public double getHeightPercent() {
+            return heightPercent;
+        }
+
+        public void setHeightPercent(double heightPercent) {
+            this.heightPercent = heightPercent;
         }
     }
 }

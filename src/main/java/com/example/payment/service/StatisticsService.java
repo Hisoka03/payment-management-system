@@ -23,6 +23,7 @@ import java.util.TreeMap;
 public class StatisticsService {
 
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter SHORT_MONTH_FORMAT = DateTimeFormatter.ofPattern("MMM yy", Locale.ENGLISH);
 
     private final PaymentTransactionRepository transactionRepository;
 
@@ -61,7 +62,7 @@ public class StatisticsService {
 
             YearMonth month = YearMonth.from(t.getTransactionDate());
             DashboardStats.MonthLine line = months.computeIfAbsent(month,
-                    m -> new DashboardStats.MonthLine(m.format(MONTH_FORMAT)));
+                    m -> new DashboardStats.MonthLine(m.format(MONTH_FORMAT), m.format(SHORT_MONTH_FORMAT)));
             line.add(t.getAmount(), t.getStatus() == TransactionStatus.SUCCESSFUL);
         }
 
@@ -81,7 +82,41 @@ public class StatisticsService {
             lines.add(new DashboardStats.StatusLine(status, count, amounts.get(status), percent));
         }
         stats.setStatusLines(lines);
+        stats.setDonutGradient(buildDonutGradient(lines, transactions.isEmpty()));
+
+        // bar chart: the month with the biggest amount gets the full height
+        BigDecimal max = BigDecimal.ZERO;
+        for (DashboardStats.MonthLine line : months.values()) {
+            max = line.getAmount().max(max);
+        }
+        for (DashboardStats.MonthLine line : months.values()) {
+            double height = max.signum() == 0 ? 0 : line.getAmount().doubleValue() * 100.0 / max.doubleValue();
+            line.setHeightPercent(Math.max(height, 2));
+        }
         stats.setMonthLines(new ArrayList<>(months.values()));
         return stats;
+    }
+
+    // CSS conic-gradient used to draw the donut chart without a JavaScript library
+    private String buildDonutGradient(List<DashboardStats.StatusLine> lines, boolean empty) {
+        if (empty) {
+            return "#e5e7eb";
+        }
+        StringBuilder sb = new StringBuilder("conic-gradient(");
+        double start = 0;
+        boolean first = true;
+        for (DashboardStats.StatusLine line : lines) {
+            if (line.getCount() == 0) {
+                continue;
+            }
+            double end = start + line.getPercent();
+            if (!first) {
+                sb.append(", ");
+            }
+            sb.append(String.format(Locale.ROOT, "%s %.2f%% %.2f%%", line.getStatus().getHexColor(), start, end));
+            start = end;
+            first = false;
+        }
+        return sb.append(")").toString();
     }
 }

@@ -35,6 +35,11 @@ class SecurityAccessTest {
     }
 
     @Test
+    void loginPageIsPublic() throws Exception {
+        mockMvc.perform(get("/login")).andExpect(status().isOk());
+    }
+
+    @Test
     void adminCanLogin() throws Exception {
         mockMvc.perform(formLogin().user("admin").password("admin123"))
                 .andExpect(authenticated().withRoles("ADMIN"));
@@ -57,6 +62,7 @@ class SecurityAccessTest {
     void adminCanOpenAdminPages() throws Exception {
         mockMvc.perform(get("/users")).andExpect(status().isOk());
         mockMvc.perform(get("/users/new")).andExpect(status().isOk());
+        mockMvc.perform(get("/users/2/edit")).andExpect(status().isOk());
         mockMvc.perform(get("/settings")).andExpect(status().isOk());
         mockMvc.perform(get("/dashboard")).andExpect(status().isOk());
         mockMvc.perform(get("/monitoring")).andExpect(status().isOk());

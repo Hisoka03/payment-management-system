@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class StatisticsServiceTest {
@@ -38,6 +39,10 @@ class StatisticsServiceTest {
         assertEquals(2, stats.getMonthLines().size());
         assertEquals("November 2026", stats.getMonthLines().get(0).getMonth());
         assertEquals(50.0, stats.getStatusLines().get(1).getPercent(), 0.001); // SUCCESSFUL = 2 of 4
+        assertEquals(50.0, stats.getSuccessRate(), 0.001);
+        assertTrue(stats.getDonutGradient().startsWith("conic-gradient("));
+        // December (225.00) is the biggest month so its bar has the full height
+        assertEquals(100.0, stats.getMonthLines().get(1).getHeightPercent(), 0.001);
     }
 
     @Test

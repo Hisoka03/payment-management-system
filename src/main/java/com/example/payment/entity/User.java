@@ -42,6 +42,19 @@ public class User {
     public User() {
     }
 
+    // first letters of the name, shown in the users list
+    public String getInitials() {
+        if (fullName == null || fullName.isBlank()) {
+            return "?";
+        }
+        String[] parts = fullName.trim().split("\\s+");
+        String initials = parts[0].substring(0, 1);
+        if (parts.length > 1) {
+            initials += parts[parts.length - 1].substring(0, 1);
+        }
+        return initials.toUpperCase();
+    }
+
     public Long getId() {
         return id;
     }

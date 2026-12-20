@@ -25,6 +25,15 @@ public class GlobalModelAttributes {
         return settingsService.getCurrency();
     }
 
+    @ModelAttribute("userInitial")
+    public String userInitial() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
+            return "";
+        }
+        return authentication.getName().substring(0, 1).toUpperCase();
+    }
+
     @ModelAttribute("roleLabel")
     public String roleLabel() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

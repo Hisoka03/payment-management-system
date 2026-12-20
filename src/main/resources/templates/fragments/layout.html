@@ -6,61 +6,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - Payment Management System'">Payment Management System</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand" th:href="@{/}">Payment Management</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainMenu">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
-                    <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('PAYMENT_MANAGER')">
-                    <a class="nav-link" th:href="@{/transactions}">Transactions</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('USER')">
-                    <a class="nav-link" th:href="@{/transactions}">My transactions</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('PAYMENT_MANAGER', 'USER')">
-                    <a class="nav-link" th:href="@{/transactions/new}">New transaction</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
-                    <a class="nav-link" th:href="@{/monitoring}">Monitoring</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                    <a class="nav-link" th:href="@{/users}">Users</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                    <a class="nav-link" th:href="@{/settings}">Settings</a>
-                </li>
-            </ul>
-            <span class="navbar-text text-white me-3">
-                <span sec:authentication="name">user</span>
-                (<span th:text="${roleLabel}">role</span>)
-            </span>
-            <form th:action="@{/logout}" method="post" class="d-inline">
-                <button type="submit" class="btn btn-sm btn-light">Logout</button>
-            </form>
+<!-- left menu, "active" is the name of the current page -->
+<aside th:fragment="sidebar(active)" class="sidebar">
+    <a class="brand" th:href="@{/}"><i class="bi bi-wallet2"></i><span>Payment Manager</span></a>
+
+    <ul class="nav flex-column py-2">
+        <li class="menu-title">Menu</li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
+            <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">
+                <i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('PAYMENT_MANAGER')">
+            <a class="nav-link" th:classappend="${active == 'transactions'} ? 'active'" th:href="@{/transactions}">
+                <i class="bi bi-list-ul"></i> Transactions</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('USER')">
+            <a class="nav-link" th:classappend="${active == 'transactions'} ? 'active'" th:href="@{/transactions}">
+                <i class="bi bi-list-ul"></i> My transactions</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('PAYMENT_MANAGER', 'USER')">
+            <a class="nav-link" th:classappend="${active == 'new'} ? 'active'" th:href="@{/transactions/new}">
+                <i class="bi bi-plus-circle"></i> New transaction</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'PAYMENT_MANAGER')">
+            <a class="nav-link" th:classappend="${active == 'monitoring'} ? 'active'" th:href="@{/monitoring}">
+                <i class="bi bi-activity"></i> Monitoring</a>
+        </li>
+        <li class="menu-title" sec:authorize="hasRole('ADMIN')">Administration</li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/users}">
+                <i class="bi bi-people"></i> Users</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:classappend="${active == 'settings'} ? 'active'" th:href="@{/settings}">
+                <i class="bi bi-gear"></i> Settings</a>
+        </li>
+    </ul>
+
+    <div class="sidebar-footer">Demo version with fake data</div>
+</aside>
+
+<!-- top bar with the page title and the connected user -->
+<header th:fragment="topbar(title)" class="topbar">
+    <h1 class="h5 mb-0" th:text="${title}">Title</h1>
+    <div class="d-flex align-items-center gap-3">
+        <div class="text-end lh-sm d-none d-sm-block">
+            <div class="fw-semibold" sec:authentication="name">user</div>
+            <div class="small text-muted" th:text="${roleLabel}">role</div>
         </div>
+        <span class="avatar" th:text="${userInitial}">U</span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </form>
     </div>
-</nav>
+</header>
 
 <div th:fragment="messages">
-    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}">Success</div>
-    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+    <div class="alert alert-success d-flex align-items-center gap-2" th:if="${successMessage}">
+        <i class="bi bi-check-circle"></i><span th:text="${successMessage}">Success</span>
+    </div>
+    <div class="alert alert-danger d-flex align-items-center gap-2" th:if="${errorMessage}">
+        <i class="bi bi-exclamation-triangle"></i><span th:text="${errorMessage}">Error</span>
+    </div>
 </div>
 
 <div th:fragment="footer">
-    <footer class="text-center text-muted small py-4">
-        Payment Management System - Java / Spring Boot project
-    </footer>
+    <footer class="footer">Payment Management System - Java / Spring Boot project</footer>
     <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 </div>
 
